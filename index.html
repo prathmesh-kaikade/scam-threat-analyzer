@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scam Threat Analyzer</title>
+<meta name="description" content="Paste a suspicious message. Get a threat level, extracted identifiers, past-report matches, an AI second opinion and plain-language advice for non-technical family members.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <div>
+        <h1>Scam Threat Analyzer</h1>
+        <p>Paste a suspicious message. Get a verdict and plain-language next steps.</p>
+      </div>
+    </div>
+    <span class="pill">Rules run in your browser · AI opinion via server</span>
+  </header>
+
+  <div class="layout">
+    <section class="card intake" aria-labelledby="intake-h">
+      <h2 id="intake-h">Evidence</h2>
+      <p class="sub">SMS, WhatsApp, email or a transaction alert.</p>
+      <label class="field" for="evidence">Suspicious message</label>
+      <textarea id="evidence" maxlength="6000" placeholder="Paste the message here, or pick a sample below…" aria-describedby="err count"></textarea>
+      <div class="meta-row"><span id="count">0 / 6000</span><span>Links stay as plain text</span></div>
+      <div id="err" class="err" role="alert" hidden></div>
+
+      <label class="field" for="lang">AI explanation language</label>
+      <select id="lang">
+        <option value="English">English</option>
+        <option value="Hinglish">Hinglish</option>
+        <option value="Hindi">हिंदी (Hindi)</option>
+      </select>
+
+      <label class="field" id="samples-l">Try a sample</label>
+      <div class="chips" id="samples" role="group" aria-labelledby="samples-l"></div>
+
+      <div class="actions">
+        <button class="btn primary" id="go" type="button"><span id="go-t">Analyze Evidence</span></button>
+        <button class="btn" id="clear" type="button">Clear</button>
+      </div>
+      <p class="note">Rule-based checks run in your browser. The message text is also sent to an AI model for a second opinion. Do not paste real OTPs, passwords or card numbers. This is a triage aid, not a final judgment.</p>
+    </section>
+
+    <section id="results" aria-live="polite" aria-busy="false"></section>
+  </div>
+
+  <footer>Sandboxed by design: no link on this page can be opened. Pasted URLs appear only as selectable text. Built for VIBE-A-THON Round 1 by Prathmesh Kaikade.</footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
