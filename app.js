@@ -282,7 +282,8 @@ function aiClean(d) {
     explanation: s(d && d.explanation, 600),
     red_flags: arr(d && d.red_flags, 4, 160),
     safe_steps: arr(d && d.safe_steps, 3, 200),
-    family_message: s(d && d.family_message, 300)
+    family_message: s(d && d.family_message, 300),
+    provider: s(d && d.provider, 20)
   };
 }
 
@@ -292,7 +293,7 @@ function aiLoading() {
 
 function aiRender(r, a) {
   const agree = r.verdict === a.level;
-  return '<div class="ai-head"><div><div class="eyebrow">AI second opinion · Gemini</div><h2>' + esc(r.scam_type) + '</h2></div>'
+  return '<div class="ai-head"><div><div class="eyebrow">AI second opinion' + (r.provider ? ' · ' + esc(r.provider) : '') + '</div><h2>' + esc(r.scam_type) + '</h2></div>'
     + '<span class="vbadge ' + r.verdict + '">AI: ' + r.verdict + ' · ' + r.confidence + '% sure</span></div>'
     + '<p class="ai-text">' + esc(r.explanation) + '</p>'
     + (r.red_flags.length ? '<h3 class="mini">Red flags the AI noticed</h3><ul class="plain">' + li(r.red_flags) + '</ul>' : '')
@@ -303,12 +304,17 @@ function aiRender(r, a) {
       : 'The AI says ' + r.verdict + ' but the rule engine says ' + a.level + '. When they differ, verify through official channels before acting.') + '</p>';
 }
 
-function aiFail(status) {
-  const why = status === 503 ? 'The AI is not set up on this server yet (the GEMINI_API_KEY is missing).'
+function aiFail(status, attempts) {
+  const why = status === 503 ? 'The AI is not set up on this server yet. Add GROQ_API_KEY or GEMINI_API_KEY in the Vercel settings and redeploy.'
     : status === 429 ? 'Too many requests in a short time. Wait a minute and try again.'
     : 'The AI could not be reached right now.';
+  const list = Array.isArray(attempts) ? attempts : [];
+  const detail = list.length
+    ? '<details class="aidetail"><summary>Technical details</summary><ul class="plain">' + list.map(x =>
+        '<li><b>' + esc(x.provider) + '</b>: status ' + esc(x.status) + (x.model ? ' (' + esc(x.model) + ')' : '') + ' ' + esc(x.detail) + '</li>').join('') + '</ul></details>'
+    : '';
   return '<div class="eyebrow">AI second opinion</div><p class="ai-text">' + esc(why) + ' The rule-based analysis below is complete without it.</p>'
-    + '<div class="actions"><button class="btn" type="button" id="ai-retry">Try AI again</button></div>';
+    + detail + '<div class="actions"><button class="btn" type="button" id="ai-retry">Try AI again</button></div>';
 }
 
 async function runAI(a, language) {
@@ -330,13 +336,17 @@ async function runAI(a, language) {
         }
       })
     });
-    if (!resp.ok) { const e = new Error('http'); e.status = resp.status; throw e; }
+    if (!resp.ok) {
+      const e = new Error('http'); e.status = resp.status;
+      try { const b = await resp.json(); e.attempts = b && b.attempts; } catch (x) { /* no body */ }
+      throw e;
+    }
     const data = await resp.json();
     if (my !== aiToken) return;
     card.innerHTML = aiRender(aiClean(data), a);
   } catch (e) {
     if (my !== aiToken) return;
-    card.innerHTML = aiFail(e && e.status);
+    card.innerHTML = aiFail(e && e.status, e && e.attempts);
     const b = card.querySelector('#ai-retry');
     if (b) b.addEventListener('click', () => runAI(a, document.getElementById('lang').value));
   } finally { clearTimeout(timer); }

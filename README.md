@@ -5,7 +5,7 @@ Built by Prathmesh Kaikade. This is a personal portfolio project. It was not sub
 
 Paste a suspicious SMS, WhatsApp message, phishing email or transaction alert. The app extracts the identifiers, scores the threat, checks them against past fraud reports, asks an AI model for a second opinion, and explains the result in simple words that a non-technical family member can follow.
 
-**Live demo:** https://scam-threat-analyzer.vercel.app
+**Live demo:** _[paste your Vercel link here]_
 
 ## Features
 
