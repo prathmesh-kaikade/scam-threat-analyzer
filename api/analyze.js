@@ -21,7 +21,7 @@
 const MAX_LEN = 6000;
 const LANGUAGES = ['English', 'Hinglish', 'Hindi'];
 const VERDICTS = ['Low', 'Medium', 'High'];
-const TOTAL_BUDGET_MS = 8500;
+const TOTAL_BUDGET_MS = 24000;
 
 /* ---------- small helpers ---------- */
 const hits = new Map();

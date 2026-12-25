@@ -323,7 +323,7 @@ async function runAI(a, language) {
   const my = ++aiToken;
   card.innerHTML = aiLoading();
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 12000);
+  const timer = setTimeout(() => ctrl.abort(), 30000);
   try {
     const resp = await fetch('/api/analyze', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
